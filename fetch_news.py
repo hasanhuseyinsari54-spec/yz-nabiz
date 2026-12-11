@@ -1,0 +1,1 @@
+print("YZ Nabiz aktif")
