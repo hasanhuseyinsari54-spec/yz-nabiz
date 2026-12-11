@@ -2031,5 +2031,35 @@ jobs:
             showToast('index.html indirildi! GitHub depona yükleyebilirsin.');
         }
     </script>
+    <script>
+async function loadNewsFromJson() {
+  try {
+    const res = await fetch("./news.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = Array.isArray(data.articles) ? data.articles : [];
+    const container =
+      document.getElementById("news-list") ||
+      document.querySelector("[data-news-list]") ||
+      document.body;
+    if (!list.length) return;
+
+    container.innerHTML = list
+      .map(
+        (item) => `
+      <article class="news-card">
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a>
+        <small>${item.source || "YZ Nabız"} • ${item.pubDate || ""}</small>
+      </article>
+    `
+      )
+      .join("");
+  } catch (err) {
+    console.error("news.json okunamadi:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadNewsFromJson);
+</script>
 </body>
 </html>
