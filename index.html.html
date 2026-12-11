@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>YZ NABIZ | Saatlik Türkçe Yapay Zeka Haberleri</title>
+
+    <!-- iPhone Safari / PWA Tam Ekran Uygulama Ayarları -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="YZ Nabız">
+    <meta name="theme-color" content="#020617">
+
+    <!-- Dinamik SVG Uygulama İkonu -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M52 95h18l12-32 16 54 14-22h16' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .pt-safe {
+            padding-top: max(12px, var(--safe-top));
+        }
+
+        .pb-safe {
+            padding-bottom: max(12px, var(--safe-bottom));
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.6); opacity: 0.35; }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+
+        /* Mini Radyo Ses Dalgası Animasyonu */
+        @keyframes eq-wave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .eq-bar-1 { animation: eq-wave 0.7s infinite ease-in-out; }
+        .eq-bar-2 { animation: eq-wave 0.5s infinite ease-in-out 0.15s; }
+        .eq-bar-3 { animation: eq-wave 0.8s infinite ease-in-out 0.3s; }
+        .eq-paused { animation-play-state: paused !important; height: 5px !important; }
+
+        .sheet-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .sheet-panel {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-black">
+
+    <!-- Mobil Uygulama Çerçevesi -->
+    <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-slate-950 sm:border-x sm:border-slate-800/80 flex flex-col relative shadow-2xl">
+
+        <!-- Sabit Üst Başlık (Header + Dinle + Ayarlar) -->
+        <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80 pt-safe">
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <!-- Sol: Logo ve Canlı Rozet -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('feed'); resetFilters();">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i data-lucide="activity" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-base tracking-tight text-white">YZ NABIZ</span>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                                TR
+                            </span>
+                        </div>
+                        <p id="last-update-label" class="text-[11px] text-slate-400">Güncelleniyor...</p>
+                    </div>
+                </div>
+
+                <!-- Sağ: Geri Sayım, Dinle Butonu ve Ayarlar -->
+                <div class="flex items-center gap-1.5">
+                    <div class="hidden xs:flex sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-[11px]">
+                        <span id="countdown-display" class="text-emerald-400 font-bold">59:59</span>
+                    </div>
+
+                    <!-- 60 Saniyelik Sesli Radyo Başlatıcı -->
+                    <button onclick="startRadioBriefing()" id="header-listen-btn" aria-label="60 Saniyelik Sesli Brifingi Dinle"
+                        class="h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 active:scale-95 border border-cyan-500/40 flex items-center gap-1.5 text-cyan-300 font-bold text-xs transition-all">
+                        <i data-lucide="headphones" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Dinle</span>
+                    </button>
+
+                    <!-- Ayarlar Çekmecesi Butonu -->
+                    <button onclick="openSettings()" id="header-settings-btn" aria-label="Ayarlar"
+                        class="relative w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-800 flex items-center justify-center text-slate-200 transition-all">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span id="header-alarm-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Yatay Kaydırılabilir Kategori & Gerçeklik Filtre Hapları -->
+            <div id="category-bar" class="px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </header>
+
+        <!-- Toast Bildirim Alanı -->
+        <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none flex flex-col gap-2"></div>
+
+        <!-- ANA İÇERİK ALANI -->
+        <main id="main-scroll-area" class="flex-1 pb-28">
+
+            <!-- SEKME 1: HABER AKIŞI (FEED) -->
+            <section id="view-feed" class="px-4 pt-3 space-y-4">
+                <!-- Aktif Profil ve Kaynak Durum Şeridi -->
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800/90 text-[11px]">
+                    <button onclick="openSettings()" class="flex items-center gap-1.5 text-cyan-300 font-semibold hover:text-cyan-200">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                        <span id="active-role-pill">Mod: Öğrenci / Sınav</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="feed-count-pill" class="font-mono font-semibold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">0</span>
+                        <button onclick="manualRefresh()" id="refresh-btn" aria-label="Yenile" class="text-slate-400 hover:text-white">
+                            <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Yükleniyor İskeleti -->
+                <div id="skeleton-loader" class="space-y-4 hidden">
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden animate-pulse">
+                        <div class="h-44 bg-slate-800"></div>
+                        <div class="p-4 space-y-2.5">
+                            <div class="h-3 bg-slate-800 rounded w-1/3"></div>
+                            <div class="h-5 bg-slate-800 rounded w-full"></div>
+                            <div class="h-5 bg-slate-800 rounded w-3/4"></div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex gap-3 animate-pulse">
+                        <div class="w-24 h-24 rounded-xl bg-slate-800 shrink-0"></div>
+                        <div class="flex-1 space-y-2">
+                            <div class="h-3 bg-slate-800 rounded w-1/2"></div>
+                            <div class="h-4 bg-slate-800 rounded w-full"></div>
+                            <div class="h-4 bg-slate-800 rounded w-2/3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manşet (Öne Çıkan İlk Haber) -->
+                <div id="hero-article-container"></div>
+
+                <!-- Haber Listesi -->
+                <div id="articles-list-container" class="space-y-3"></div>
+            </section>
+
+            <!-- SEKME 2: ARAMA (SEARCH) -->
+            <section id="view-search" class="hidden px-4 pt-4 space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="search" id="mobile-search-input" placeholder="Gemini, OpenAI, yerli YZ, robotik ara..."
+                        class="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-900 border border-slate-800 focus:border-cyan-500 text-sm text-white placeholder-slate-500 outline-none transition-colors">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Hızlı Etiket Önerileri -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="quickSearch('Yapay Zeka')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 active:scale-95">#YapayZeka</button>
+                    <button onclick="quickSearch('Gemini')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 active:scale-95">#Gemini</button>
+                    <button onclick="quickSearch('OpenAI')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 active:scale-95">#OpenAI</button>
+                    <button onclick="quickSearch('Türkiye')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 active:scale-95">#TürkiyeYZ</button>
+                    <button onclick="quickSearch('Video')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 active:scale-95">#VideoYZ</button>
+                </div>
+
+                <div id="search-results-container" class="space-y-3"></div>
+            </section>
+
+            <!-- SEKME 3: KAYDEDİLENLER (SAVED) -->
+            <section id="view-saved" class="hidden px-4 pt-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-white">Kaydedilen Haberler</h2>
+                    <span id="saved-total-text" class="text-xs text-slate-400">0 haber</span>
+                </div>
+                <div id="saved-articles-container" class="space-y-3"></div>
+            </section>
+
+            <!-- SEKME 4: GITHUB & SAATLİK OTOMASYON KURULUMU -->
+            <section id="view-github" class="hidden px-4 pt-4 space-y-5">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-cyan-600/20 via-emerald-500/10 to-slate-900 border border-cyan-500/30 space-y-2">
+                    <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                        <span>Ücretsiz 7/24 Otomatik Sistem</span>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-white leading-snug">GitHub'a Yükle, Her Saat Başı Otomatik Yenilensin</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Aşağıdaki 3 dosyayı GitHub depona (repository) eklediğinde, sunucu ücreti ödemeden her saat başı Türkçe yapay zeka haberleri otomatik çekilip sitene yayınlanır.
+                    </p>
+                </div>
+
+                <!-- Adım 1: index.html İndir -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-cyan-400">ADIM 1 • ANA SAYFA DOSYASI</span>
+                        <span class="font-mono text-[11px] text-slate-400">index.html</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Şu an kullandığın bu mobil uygulamanın tam kaynak kodunu tek tıkla indir ve GitHub depona yükle:</p>
+                    <button onclick="downloadIndexHtml()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-95 active:scale-[0.99] text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>index.html Dosyasını İndir</span>
+                    </button>
+                </div>
+
+                <!-- Adım 2: fetch_news.py -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-400">ADIM 2 • TÜRKÇE HABER ÇEKİCİ</span>
+                        <button onclick="copyCodeBlock('code-python', 'fetch_news.py kopyalandı!')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Kopyala
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400">Depoda <code class="text-slate-200 font-mono">fetch_news.py</code> adıyla dosya oluştur ve içine yapıştır:</p>
+                    <pre id="code-python" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">import json, urllib.request, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+FEEDS = [
+    ("https://news.google.com/rss/search?q=yapay+zeka&hl=tr&gl=TR&ceid=TR:tr", "Türkiye", "Google Haberler TR"),
+    ("https://news.google.com/rss/search?q=OpenAI+OR+Gemini+OR+ChatGPT+yapay+zeka&hl=tr&gl=TR&ceid=TR:tr", "Modeller", "YZ Gündem TR"),
+    ("https://webrazzi.com/etiket/yapay-zeka/feed/", "Türkiye", "Webrazzi"),
+    ("https://shiftdelete.net/yapay-zeka/feed", "Modeller", "ShiftDelete")
+]
+
+articles, seen = [], set()
+for url, cat, src in FEEDS:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        xml_data = urllib.request.urlopen(req, timeout=15).read()
+        root = ET.fromstring(xml_data)
+        for item in root.findall(".//item")[:8]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub = (item.findtext("pubDate") or "").strip()
+            if not title or title[:35] in seen:
+                continue
+            seen.add(title[:35])
+            articles.append({
+                "title": title,
+                "link": link,
+                "pubDate": pub,
+                "category": cat,
+                "source": src,
+                "summary": f"{src} kaynağından derlenen güncel Türkçe yapay zeka gelişmesi."
+            })
+    except Exception as e:
+        print("Hata:", url, e)
+
+output = {
+    "updated_at": datetime.now(timezone.utc).isoformat(),
+    "count": len(articles),
+    "articles": articles[:24]
+}
+with open("news.json", "w", encoding="utf-8") as f:
+    json.dump(output, f, ensure_ascii=False, indent=2)
+print(f"{len(articles)} Turkce haber news.json dosyasina yazildi.")</pre>
+                </div>
+
+                <!-- Adım 3: GitHub Actions Workflow -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-purple-400">ADIM 3 • SAATLİK CRON OTOMASYONU</span>
+                        <button onclick="copyCodeBlock('code-yaml', 'saatlik-haber.yml kopyalandı!')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Kopyala
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400">Depoda <code class="text-slate-200 font-mono">.github/workflows/saatlik-haber.yml</code> yolunda dosya oluştur ve yapıştır:</p>
+                    <pre id="code-yaml" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">name: Saatlik Turkce YZ Haberleri
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  haber-guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Turkce Haberleri Cek
+        run: python fetch_news.py
+      - name: GitHub Pages Icin Kaydet
+        run: |
+          git config user.name "YZ Nabiz Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add news.json
+          git commit -m "Saatlik haber guncellemesi" || exit 0
+          git push</pre>
+                </div>
+
+                <!-- Adım 4: GitHub Pages ve iPhone Ana Ekrana Ekleme -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs text-slate-300">
+                    <div class="font-bold text-white flex items-center gap-2">
+                        <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+                        <span>ADIM 4 • Yayına Al & iPhone Ana Ekrana Ekle</span>
+                    </div>
+                    <ol class="list-decimal pl-4 space-y-1.5 text-slate-400">
+                        <li>GitHub deponda <strong class="text-slate-200">Settings &gt; Pages</strong> menüsüne gir, Branch olarak <code class="text-slate-200">main</code> seçip kaydet.</li>
+                        <li>Sana verilen <code class="text-emerald-400">kullaniciadin.github.io/depo-adi</code> linkini iPhone'da <strong class="text-slate-200">Safari</strong> ile aç.</li>
+                        <li>Alttaki <strong class="text-slate-200">Paylaş</strong> butonuna dokun ve <strong class="text-slate-200">"Ana Ekrana Ekle"</strong> seçeneğine bas.</li>
+                    </ol>
+                </div>
+            </section>
+        </main>
+
+        <!-- MİNİ RADYO OYNATICI BARI (60 SANİYELİK SESLİ SPİKER AKTİFKEN AÇILIR) -->
+        <div id="mini-radio-bar" class="hidden fixed bottom-16 w-full max-w-[480px] z-30 px-3 pb-safe pointer-events-none">
+            <div class="pointer-events-auto rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-cyan-500/40 p-3 shadow-2xl shadow-cyan-500/15 flex items-center justify-between gap-2.5">
+                <!-- Sol: Ses Dalgası ve Başlık -->
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-end justify-center gap-1 pb-2.5 shrink-0">
+                        <span id="eq-1" class="w-1 bg-emerald-400 rounded-full eq-bar-1"></span>
+                        <span id="eq-2" class="w-1 bg-cyan-400 rounded-full eq-bar-2"></span>
+                        <span id="eq-3" class="w-1 bg-emerald-400 rounded-full eq-bar-3"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="radio-counter-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">1/3</span>
+                            <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">60sn Brifing</span>
+                        </div>
+                        <p id="radio-current-title" class="text-xs font-bold text-white truncate mt-0.5">Haber hazırlanıyor...</p>
+                    </div>
+                </div>
+
+                <!-- Sağ: Oynat/Duraklat, Sonraki, Kapat -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="YZNabizSpiker.togglePause()" id="radio-pause-btn" aria-label="Duraklat veya Devam Et"
+                        class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center active:scale-95 transition-transform">
+                        <i id="radio-pause-icon" data-lucide="pause" class="w-4 h-4 fill-slate-950"></i>
+                    </button>
+                    <button onclick="YZNabizSpiker.next()" aria-label="Sonraki Haber"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center active:scale-95 transition-transform">
+                        <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="YZNabizSpiker.stop()" aria-label="Radyoyu Kapat"
+                        class="w-8 h-8 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center active:scale-95 transition-transform">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SABİT ALT MOBİL NAVİGASYON BARI -->
+        <nav class="fixed bottom-0 w-full max-w-[480px] z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 pb-safe">
+            <div class="grid grid-cols-4 h-14">
+                <button onclick="switchTab('feed')" id="nav-feed" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition-colors">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Akış</span>
+                </button>
+
+                <button onclick="switchTab('search')" id="nav-search" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Ara</span>
+                </button>
+
+                <button onclick="switchTab('saved')" id="nav-saved" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
+                    <div class="relative">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        <span id="nav-saved-badge" class="hidden absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-cyan-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
+                    </div>
+                    <span class="text-[10px] font-semibold">Kaydedilen</span>
+                </button>
+
+                <button onclick="switchTab('github')" id="nav-github" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">GitHub Kur</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- HABER OKUMA BOTTOM SHEET MODALI -->
+        <div id="reader-modal" class="fixed inset-0 z-50 hidden">
+            <div onclick="closeReader()" class="sheet-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+            <div class="fixed inset-x-0 bottom-0 flex justify-center pointer-events-none">
+                <div class="sheet-panel pointer-events-auto w-full max-w-[480px] max-h-[90vh] bg-slate-900 border-t border-slate-800 rounded-t-3xl flex flex-col overflow-hidden shadow-2xl pb-safe">
+                    <div class="pt-3 pb-2 flex justify-center" onclick="closeReader()">
+                        <div class="w-10 h-1.5 rounded-full bg-slate-700"></div>
+                    </div>
+
+                    <div class="px-5 pb-3 flex items-center justify-between border-b border-slate-800/80 gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="sheet-category" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">Kategori</span>
+                            <span id="sheet-reality-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold">🔥 Gerçek Devrim</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="listenSingleCurrentArticle()" aria-label="Bu Haberi Dinle" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 active:scale-95">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                            <button id="sheet-bookmark-btn" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 active:scale-95">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="shareCurrentArticle()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 active:scale-95">
+                                <i data-lucide="share" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="closeReader()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 active:scale-95">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 overflow-y-auto space-y-4">
+                        <div class="rounded-2xl overflow-hidden bg-slate-950 aspect-video border border-slate-800">
+                            <img id="sheet-image" src="" alt="" class="w-full h-full object-cover">
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span id="sheet-source" class="font-bold text-emerald-400">Kaynak</span>
+                            <span>•</span>
+                            <span id="sheet-time">Az önce</span>
+                        </div>
+
+                        <h2 id="sheet-title" class="text-xl font-extrabold text-white leading-snug"></h2>
+
+                        <!-- Profil Bazlı Fırsat & Hamle Radarı Kartı -->
+                        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-emerald-500/10 border border-cyan-500/30 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span id="sheet-role-header" class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wider">🎯 Senin İçin Hamle Notu</span>
+                                <span id="sheet-reality-score-text" class="font-mono text-[11px] font-bold text-emerald-400">92/100</span>
+                            </div>
+                            <p id="sheet-role-action" class="text-xs text-slate-100 font-medium leading-relaxed"></p>
+                        </div>
+
+                        <p id="sheet-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-4 border-t border-slate-800 bg-slate-950">
+                        <a id="sheet-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 active:scale-[0.99] transition-transform">
+                            <span>Haberin Tamamını Oku</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GÜNÜN EN ÖNEMLİ HABERİ ÖZEL BRİFİNG MODALI -->
+        <div id="briefing-modal" class="fixed inset-0 z-50 hidden">
+            <div onclick="closeDailyBriefing()" class="sheet-backdrop fixed inset-0 bg-black/85 backdrop-blur-md"></div>
+            <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+                <div class="pointer-events-auto w-full max-w-[440px] max-h-[90vh] bg-slate-900 border border-amber-500/40 rounded-3xl overflow-hidden shadow-2xl shadow-amber-500/10 flex flex-col">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-b border-amber-500/20 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs shadow">#1</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 block">Günün En Önemli Haberi</span>
+                                <span id="briefing-modal-time" class="text-[10px] text-slate-400 font-mono">Özel Günlük Brifing</span>
+                            </div>
+                        </div>
+                        <button onclick="closeDailyBriefing()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white active:scale-95">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-5 overflow-y-auto space-y-4">
+                        <div class="relative rounded-2xl overflow-hidden aspect-[16/9] bg-slate-950 border border-slate-800">
+                            <img id="briefing-image" src="" alt="" onerror="this.src='https://placehold.co/800x450/0f172a/f59e0b?text=GUNUN+OZETI'" class="w-full h-full object-cover">
+                            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                                <span id="briefing-score-pill" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[10px] shadow">Etki Puanı: 98/100</span>
+                                <span id="briefing-cat-pill" class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-[10px] font-semibold backdrop-blur-md">Kategori</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span id="briefing-source" class="font-bold text-amber-400">Kaynak</span>
+                            <span>•</span>
+                            <span id="briefing-pubtime">Az önce</span>
+                        </div>
+
+                        <h2 id="briefing-title" class="text-lg font-extrabold text-white leading-snug"></h2>
+                        <p id="briefing-summary" class="text-xs text-slate-300 leading-relaxed"></p>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+                                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                                <span>Öne Çıkan Etki & Hamle Özeti</span>
+                            </div>
+                            <p id="briefing-reason" class="text-[11px] text-slate-300 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-t border-slate-800 bg-slate-950 grid grid-cols-2 gap-2.5">
+                        <button onclick="closeDailyBriefing(); startRadioBriefing();"
+                            class="py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                            <i data-lucide="headphones" class="w-4 h-4"></i>
+                            <span>Sesli Dinle (60sn)</span>
+                        </button>
+                        <a id="briefing-read-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 active:scale-95 transition-all">
+                            <span>Haberi Oku</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AYARLAR BOTTOM SHEET MODALI -->
+        <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+            <div onclick="closeSettings()" class="sheet-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+            <div class="fixed inset-x-0 bottom-0 flex justify-center pointer-events-none">
+                <div class="sheet-panel pointer-events-auto w-full max-w-[480px] max-h-[90vh] bg-slate-900 border-t border-slate-800 rounded-t-3xl flex flex-col overflow-hidden shadow-2xl pb-safe">
+                    <div class="pt-3 pb-2 flex justify-center" onclick="closeSettings()">
+                        <div class="w-10 h-1.5 rounded-full bg-slate-700"></div>
+                    </div>
+
+                    <div class="px-5 pb-3 flex items-center justify-between border-b border-slate-800/80">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-extrabold text-white">Kişiselleştirme & Ayarlar</h2>
+                                <p class="text-[11px] text-slate-400">Fırsat radarı profili ve günlük brifing saati</p>
+                            </div>
+                        </div>
+                        <button onclick="closeSettings()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white active:scale-95">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-5 overflow-y-auto space-y-4">
+                        <!-- 1. Profil Bazlı Fırsat & Hamle Radarı Seçici -->
+                        <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-3">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">1. Senin İçin Fırsat & Hamle Radarı</h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Haberlerin altındaki aksiyon önerileri seçtiğin role göre şekillenir:</p>
+                            </div>
+                            <div id="role-selector-grid" class="grid grid-cols-2 gap-2">
+                                <!-- JS ile doldurulacak -->
+                            </div>
+                        </div>
+
+                        <!-- 2. Günlük Önemli Haber Brifingi Kartı -->
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/15 via-slate-950/90 to-cyan-600/10 border border-amber-500/30 space-y-3.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                                        <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-xs font-extrabold text-white">2. Günlük Brifing Saati</h3>
+                                            <span id="briefing-status-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400">KAPALI</span>
+                                        </div>
+                                        <p id="briefing-countdown-text" class="text-[11px] text-slate-400">Belirlediğin saatte günün #1 haberi açılır</p>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="briefing-toggle-btn" onclick="toggleBriefingAlarm()" aria-label="Günlük Brifingi Aç veya Kapat"
+                                    class="w-12 h-7 rounded-full bg-slate-800 border border-slate-700 p-0.5 transition-colors relative shrink-0">
+                                    <span id="briefing-toggle-knob" class="block w-5 h-5 rounded-full bg-slate-400 transition-transform translate-x-0"></span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <input type="time" id="briefing-time-input" value="09:00"
+                                    class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500 text-white font-mono text-sm font-bold outline-none">
+                                <button onclick="saveBriefingSettings()"
+                                    class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs transition-all shrink-0">
+                                    Saati Kaydet
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                <button onclick="closeSettings(); openDailyBriefing(true);"
+                                    class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span>Brifingi Test Et</span>
+                                </button>
+                                <button onclick="requestBrowserNotificationPermission(true)" id="notif-perm-btn"
+                                    class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                                    <i data-lucide="bell" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span id="notif-perm-label">Bildirim İzni Ver</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. Genel Uygulama Ayarları -->
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3.5">
+                            <h4 class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">3. Otomatik Yenileme & Veri</h4>
+
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-bold text-white">Saat Başı Otomatik Yenileme</p>
+                                    <p class="text-[11px] text-slate-400">Her 60 dakikada bir yeni haberleri çeker</p>
+                                </div>
+                                <button type="button" id="autorefresh-toggle-btn" onclick="toggleAutoRefresh()" aria-label="Saat Başı Otomatik Yenileme"
+                                    class="w-12 h-7 rounded-full bg-emerald-500 border border-emerald-400 p-0.5 transition-colors relative shrink-0">
+                                    <span id="autorefresh-toggle-knob" class="block w-5 h-5 rounded-full bg-slate-950 transition-transform translate-x-5 shadow"></span>
+                                </button>
+                            </div>
+
+                            <div class="border-t border-slate-800/80 pt-3 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-bold text-white">Haberleri Şimdi Güncelle</p>
+                                    <p class="text-[11px] text-slate-400">Canlı Türkçe RSS kaynaklarını hemen tarar</p>
+                                </div>
+                                <button onclick="closeSettings(); manualRefresh();"
+                                    class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 active:scale-95 border border-cyan-500/30 text-cyan-300 font-bold text-xs transition-all shrink-0">
+                                    Şimdi Çek
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UYGULAMA JAVASCRIPT MOTORU -->
+    <script>
+        const ONE_HOUR_MS = 60 * 60 * 1000;
+        const KEYS = {
+            CACHE_DATA: 'yznabiz_tr_articles_v3',
+            CACHE_TIME: 'yznabiz_tr_updated_v3',
+            SAVED_IDS: 'yznabiz_tr_saved_v3',
+            BRIEFING_CFG: 'yznabiz_briefing_cfg_v2',
+            AUTO_REFRESH: 'yznabiz_auto_refresh_v2',
+            USER_ROLE: 'yznabiz_user_role_v1'
+        };
+
+        // Kullanıcı Rolleri (Profil Bazlı Fırsat & Hamle Radarı)
+        const USER_ROLES = [
+            { id: 'student', label: 'Öğrenci / Sınav', icon: 'graduation-cap', short: 'Öğrenci' },
+            { id: 'entrepreneur', label: 'Girişimci / E-Ticaret', icon: 'briefcase', short: 'Girişimci' },
+            { id: 'developer', label: 'Yazılımcı / Üretici', icon: 'code-2', short: 'Yazılımcı' },
+            { id: 'investor', label: 'Yatırımcı / Borsa', icon: 'trending-up', short: 'Yatırımcı' }
+        ];
+
+        // Kategoriler & Gerçeklik Filtreleri
+        const CATEGORIES = [
+            { id: 'all', name: 'Tümü' },
+            { id: 'revolutions', name: '🔥 Sadece Devrimler' },
+            { id: 'Modeller', name: 'Modeller' },
+            { id: 'Video & Görsel', name: 'Video & Görsel' },
+            { id: 'Türkiye', name: 'Türkiye' }
+        ];
+
+        // %100 Türkçe Yapay Zeka RSS Kaynakları
+        const TURKISH_RSS_SOURCES = [
+            {
+                url: 'https://news.google.com/rss/search?q=yapay+zeka&hl=tr&gl=TR&ceid=TR:tr',
+                category: 'Türkiye',
+                sourceName: 'Google Haberler TR'
+            },
+            {
+                url: 'https://news.google.com/rss/search?q=OpenAI+OR+Gemini+OR+ChatGPT+OR+Claude+yapay+zeka&hl=tr&gl=TR&ceid=TR:tr',
+                category: 'Modeller',
+                sourceName: 'YZ Model Gündemi'
+            },
+            {
+                url: 'https://webrazzi.com/etiket/yapay-zeka/feed/',
+                category: 'Türkiye',
+                sourceName: 'Webrazzi'
+            },
+            {
+                url: 'https://shiftdelete.net/yapay-zeka/feed',
+                category: 'Modeller',
+                sourceName: 'ShiftDelete'
+            }
+        ];
+
+        // Zengin Türkçe Yedek Haber Havuzu
+        const TURKISH_FALLBACK_NEWS = [
+            {
+                id: 'tr-1',
+                title: 'Yeni Nesil Açık Kaynak Yapay Zeka Modeli Yayınlandı: Türkçe Akıl Yürütmede Rekor Kırdı',
+                summary: 'Kullanıma sunulan yeni nesil açık kaynak dil modeli; Türkçe matematik problemleri, yazılım mimarisi ve uzun belge analizlerinde ücretsiz olarak erişime açıldı.',
+                category: 'Modeller',
+                source: 'YZ Nabız Özel',
+                pubDate: new Date(Date.now() - 16 * 60000).toISOString(),
+                link: 'https://news.google.com/search?q=yapay+zeka&hl=tr&gl=TR&ceid=TR:tr',
+                image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'tr-2',
+                title: 'Türkiye’deki Yapay Zeka Girişimlerine Yılın Son Çeyreğinde Rekor Yatırım Desteği',
+                summary: 'İstanbul ve Ankara merkezli erken aşama yapay zeka girişimleri; sağlık teknolojileri, finansal otomasyon ve yerli dil modelleri alanında global fonların radarına girdi.',
+                category: 'Türkiye',
+                source: 'Türkiye YZ Ekosistemi',
+                pubDate: new Date(Date.now() - 44 * 60000).toISOString(),
+                link: 'https://webrazzi.com/etiket/yapay-zeka/',
+                image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'tr-3',
+                title: 'Metinden Sinematik Video Üreten Yapay Zeka Aracı Kullanıma Sunuldu',
+                summary: 'Yeni video üretim güncellemesi artık sahnedeki nesnelerin fizik kurallarına uygun hareket etmesini sağlarken, görüntüyle birebir uyumlu ortam seslerini eşzamanlı üretiyor.',
+                category: 'Video & Görsel',
+                source: 'Kreatif YZ TR',
+                pubDate: new Date(Date.now() - 88 * 60000).toISOString(),
+                link: 'https://news.google.com/search?q=yapay+zeka+video&hl=tr&gl=TR&ceid=TR:tr',
+                image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'tr-4',
+                title: 'Söylenti: Dev Teknoloji Şirketi Yakında Tüm Meslekleri Değiştirecek Yeni Sistem Planlıyor',
+                summary: 'Henüz resmi bir ürün veya demo yayınlanmamış olsa da şirket içi kaynaklardan sızan iddialara göre gelecek yıl devrim yaratacak otonom bir sistem hedefleniyor.',
+                category: 'Modeller',
+                source: 'Sektör Kulis',
+                pubDate: new Date(Date.now() - 135 * 60000).toISOString(),
+                link: 'https://shiftdelete.net/yapay-zeka',
+                image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'tr-5',
+                title: 'Otonom İnsansı Robotlar Türkiye’de Lojistik ve Üretim Hatlarında Göreve Başladı',
+                summary: 'Görsel-dil-eylem modelleriyle eğitilen insansı robotlar, karmaşık depo raflarını tanıyarak insan çalışanlarla güvenli biçimde yan yana görev yapabiliyor.',
+                category: 'Türkiye',
+                source: 'Robotik Gündem',
+                pubDate: new Date(Date.now() - 195 * 60000).toISOString(),
+                link: 'https://news.google.com/search?q=insansi+robot+yapay+zeka&hl=tr&gl=TR&ceid=TR:tr',
+                image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        // Uygulama Durumu
+        let appState = {
+            articles: [],
+            savedIds: [],
+            selectedCategory: 'all',
+            activeTab: 'feed',
+            lastUpdatedMs: null,
+            nextUpdateMs: null,
+            currentArticle: null,
+            topStoryArticle: null,
+            autoRefreshEnabled: true,
+            userRole: 'student',
+            briefing: {
+                enabled: false,
+                time: '09:00',
+                lastTriggeredDate: ''
+            }
+        };
+
+        // ============================================================
+        // 1. ÖZEL MOTOR: BALON MU, DEVRİM Mİ? (GERÇEKLİK ÖLÇER)
+        // ============================================================
+        function evaluateRealityMeter(title, summary) {
+            const text = `${title} ${summary}`.toLowerCase();
+            let score = 68; // Taban puan
+
+            const revolutionBoosts = [
+                { kw: 'açık kaynak', pts: 14 },
+                { kw: 'yayınlandı', pts: 12 },
+                { kw: 'kullanıma sunuldu', pts: 13 },
+                { kw: 'yeni model', pts: 10 },
+                { kw: 'gpt', pts: 8 },
+                { kw: 'gemini', pts: 8 },
+                { kw: 'claude', pts: 8 },
+                { kw: 'rekor', pts: 9 },
+                { kw: 'yerli', pts: 9 },
+                { kw: 'ücretsiz', pts: 8 }
+            ];
+
+            const concreteBoosts = [
+                { kw: 'güncelleme', pts: 6 },
+                { kw: 'özellik', pts: 5 },
+                { kw: 'entegrasyon', pts: 6 },
+                { kw: 'yatırım', pts: 7 },
+                { kw: 'türkiye', pts: 7 }
+            ];
+
+            const hypePenalties = [
+                { kw: 'yakında', pts: -14 },
+                { kw: 'iddia', pts: -15 },
+                { kw: 'söylenti', pts: -16 },
+                { kw: 'hedef', pts: -10 },
+                { kw: 'planlıyor', pts: -12 },
+                { kw: 'devrim yaratacak', pts: -14 }
+            ];
+
+            revolutionBoosts.forEach(item => { if (text.includes(item.kw)) score += item.pts; });
+            concreteBoosts.forEach(item => { if (text.includes(item.kw)) score += item.pts; });
+            hypePenalties.forEach(item => { if (text.includes(item.kw)) score += item.pts; });
+
+            score = Math.max(38, Math.min(98, score));
+
+            if (score >= 85) {
+                return {
+                    score,
+                    tier: 'revolution',
+                    badge: '🔥 Gerçek Devrim',
+                    pillClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                };
+            } else if (score >= 60) {
+                return {
+                    score,
+                    tier: 'concrete',
+                    badge: '⚖️ Somut Gelişme',
+                    pillClass: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                };
+            } else {
+                return {
+                    score,
+                    tier: 'hype',
+                    badge: '🎈 Sadece Balon / PR',
+                    pillClass: 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                };
+            }
+        }
+
+        // ============================================================
+        // 2. ÖZEL MOTOR: PROFİL BAZLI FIRSAT & HAMLE RADARI
+        // ============================================================
+        function getRoleActionNote(article, roleId) {
+            const text = `${article.title} ${article.summary}`.toLowerCase();
+            const isVideo = text.includes('video') || text.includes('görsel') || text.includes('sinematik');
+            const isTurkey = text.includes('türkiye') || text.includes('yerli') || text.includes('yatırım');
+            const isModel = text.includes('model') || text.includes('gpt') || text.includes('gemini') || text.includes('claude') || text.includes('açık kaynak');
+
+            if (roleId === 'student') {
+                if (isVideo) return 'Sunum ve proje ödevlerinde bu görsel/video araçlarını kullanarak fark yarat.';
+                if (isTurkey) return 'Yerli YZ girişimlerinin staj ve burs programlarını yakından takip et.';
+                if (isModel) return 'Ücretsiz akıl yürütme özelliklerini ders özetleri ve dil pratiği için hemen dene.';
+                return 'Bu teknolojiyi öğrenme rutinine ekleyerek CV’ne somut bir YZ becerisi yaz.';
+            }
+
+            if (roleId === 'entrepreneur') {
+                if (isVideo) return 'Ürün tanıtım ve sosyal medya reklam videolarını ajans maliyeti olmadan kendin üret.';
+                if (isTurkey) return 'Türkiye’deki YZ hızlandırma programları ve yatırım ağlarıyla iş birliği fırsatlarını ara.';
+                if (isModel) return 'Müşteri destek ve içerik operasyonlarını bu yeni modelle otomatikleştirip maliyeti düşür.';
+                return 'Rakiplerinden önce iş süreçlerine entegre ederek operasyon hızını 2 katına çıkar.';
+            }
+
+            if (roleId === 'developer') {
+                if (isVideo) return 'Multimodal API uç noktalarını test ederek uygulamana görsel üretim yeteneği ekle.';
+                if (isModel) return 'Yeni modelin API maliyet/performans oranını ve açık kaynak ağırlıklarını hemen kıyasla.';
+                return 'GitHub projelerinde ajan (agent) iş akışlarını bu gelişmeye göre optimize et.';
+            }
+
+            // investor
+            if (isTurkey) return 'Yerli teknoloji fonları ve yapay zeka odaklı girişim sermayesi hareketlerini izle.';
+            if (isModel) return 'Çip üreticileri, bulut altyapı devleri ve yapay zeka ETF hisselerindeki hacmi takip et.';
+            return 'Somut ürün çıkaran şirketlerle sadece PR yapanları ayırarak orta vadeli pozisyon al.';
+        }
+
+        // ============================================================
+        // 3. ÖZEL MOTOR: 60 SANİYELİK TÜRKÇE SESLİ HABER SPİKERİ
+        // ============================================================
+        const YZNabizSpiker = (() => {
+            let queue = [];
+            let currentIndex = 0;
+            let isPlaying = false;
+            let isPaused = false;
+            let onStateChange = null;
+
+            function buildSpokenScript(item, index, total) {
+                const intro = index === 0
+                    ? 'YZ Nabız günlük sesli brifinge hoş geldin. Günün öne çıkan gelişmeleri başlıyor. '
+                    : `Sıradaki gelişme, ${index + 1} / ${total}. `;
+
+                const reality = evaluateRealityMeter(item.title, item.summary);
+                const verdictText = reality.score >= 85
+                    ? 'Gerçeklik ölçer yüksek puan verdi, somut bir devrim niteliğinde.'
+                    : reality.score >= 60
+                    ? 'Mevcut araçları etkileyen somut bir güncelleme.'
+                    : 'Daha çok duyuru ve beklenti ağırlıklı bir başlık.';
+
+                const action = getRoleActionNote(item, appState.userRole);
+                const actionText = ` Senin profilin için hamle notu: ${action}`;
+
+                return `${intro}${item.title}. ${item.summary} ${verdictText}${actionText}`.replace(/\s+/g, ' ');
+            }
+
+            function pickTurkishVoice() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices();
+                return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
+            }
+
+            function speakAt(idx) {
+                if (!('speechSynthesis' in window)) {
+                    showToast('Tarayıcın sesli okuma özelliğini desteklemiyor.');
+                    return;
+                }
+
+                if (idx >= queue.length) {
+                    stop();
+                    showToast('60 saniyelik sesli brifing tamamlandı!');
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                currentIndex = idx;
+                const entry = queue[currentIndex];
+                const utterance = new SpeechSynthesisUtterance(entry.script);
+
+                const trVoice = pickTurkishVoice();
+                if (trVoice) utterance.voice = trVoice;
+                utterance.lang = 'tr-TR';
+                utterance.rate = 1.05;
+                utterance.pitch = 1.0;
+
+                utterance.onstart = () => {
+                    isPlaying = true;
+                    isPaused = false;
+                    emitState();
+                };
+
+                utterance.onend = () => {
+                    if (!isPlaying) return;
+                    if (currentIndex + 1 < queue.length) {
+                        speakAt(currentIndex + 1);
+                    } else {
+                        stop();
+                        showToast('60 saniyelik sesli brifing tamamlandı!');
+                    }
+                };
+
+                utterance.onerror = () => {
+                    if (!isPlaying) return;
+                    if (currentIndex + 1 < queue.length) {
+                        speakAt(currentIndex + 1);
+                    } else {
+                        stop();
+                    }
+                };
+
+                isPlaying = true;
+                isPaused = false;
+                window.speechSynthesis.speak(utterance);
+                emitState();
+            }
+
+            function startBriefing(articles, count = 3) {
+                const topStories = (articles || []).slice(0, count);
+                if (!topStories.length) {
+                    showToast('Okunacak haber bulunamadı');
+                    return;
+                }
+
+                queue = topStories.map((item, i) => ({
+                    id: item.id || i,
+                    title: item.title,
+                    script: buildSpokenScript(item, i, topStories.length)
+                }));
+
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                }
+
+                speakAt(0);
+            }
+
+            function togglePause() {
+                if (!('speechSynthesis' in window) || !isPlaying) return;
+                if (isPaused) {
+                    window.speechSynthesis.resume();
+                    isPaused = false;
+                } else {
+                    window.speechSynthesis.pause();
+                    isPaused = true;
+                }
+                emitState();
+            }
+
+            function next() {
+                if (!queue.length) return;
+                if (currentIndex + 1 < queue.length) {
+                    speakAt(currentIndex + 1);
+                } else {
+                    stop();
+                }
+            }
+
+            function stop() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                isPlaying = false;
+                isPaused = false;
+                currentIndex = 0;
+                emitState();
+            }
+
+            function emitState() {
+                if (typeof onStateChange === 'function') {
+                    onStateChange({
+                        isPlaying,
+                        isPaused,
+                        currentIndex,
+                        total: queue.length,
+                        currentTitle: queue[currentIndex]?.title || ''
+                    });
+                }
+            }
+
+            return {
+                startBriefing,
+                togglePause,
+                next,
+                stop,
+                setListener(fn) {
+                    onStateChange = fn;
+                }
+            };
+        })();
+
+        // Radyo Arayüz Güncelleyici
+        function syncMiniRadioUI(state) {
+            const bar = document.getElementById('mini-radio-bar');
+            const counter = document.getElementById('radio-counter-pill');
+            const titleEl = document.getElementById('radio-current-title');
+            const pauseIcon = document.getElementById('radio-pause-icon');
+            const eqBars = [document.getElementById('eq-1'), document.getElementById('eq-2'), document.getElementById('eq-3')];
+
+            if (!state.isPlaying) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            counter.textContent = `${state.currentIndex + 1}/${state.total}`;
+            titleEl.textContent = state.currentTitle;
+
+            if (state.isPaused) {
+                pauseIcon.setAttribute('data-lucide', 'play');
+                eqBars.forEach(b => b && b.classList.add('eq-paused'));
+            } else {
+                pauseIcon.setAttribute('data-lucide', 'pause');
+                eqBars.forEach(b => b && b.classList.remove('eq-paused'));
+            }
+            lucide.createIcons();
+        }
+
+        function startRadioBriefing() {
+            const list = appState.articles.length > 0 ? appState.articles : TURKISH_FALLBACK_NEWS;
+            YZNabizSpiker.startBriefing(list, 3);
+        }
+
+        function listenSingleCurrentArticle() {
+            if (!appState.currentArticle) return;
+            YZNabizSpiker.startBriefing([appState.currentArticle], 1);
+        }
+
+        // ============================================================
+        // BAŞLANGIÇ & AYAR YÖNETİMİ
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            YZNabizSpiker.setListener(syncMiniRadioUI);
+            loadSavedIds();
+            loadUserRole();
+            loadAppPreferences();
+            loadBriefingSettings();
+            renderCategoryPills();
+            setupSearchListener();
+            initHourlyNewsSystem();
+            lucide.createIcons();
+        });
+
+        function loadUserRole() {
+            const saved = localStorage.getItem(KEYS.USER_ROLE);
+            if (saved && USER_ROLES.some(r => r.id === saved)) {
+                appState.userRole = saved;
+            }
+            updateRoleUI();
+        }
+
+        function selectUserRole(roleId) {
+            appState.userRole = roleId;
+            localStorage.setItem(KEYS.USER_ROLE, roleId);
+            updateRoleUI();
+            renderAllViews();
+            const roleObj = USER_ROLES.find(r => r.id === roleId);
+            showToast(`Fırsat Radarı: ${roleObj ? roleObj.label : ''} moduna geçildi!`);
+        }
+
+        function updateRoleUI() {
+            const current = USER_ROLES.find(r => r.id === appState.userRole) || USER_ROLES[0];
+            const pill = document.getElementById('active-role-pill');
+            if (pill) pill.textContent = `Mod: ${current.label}`;
+
+            const grid = document.getElementById('role-selector-grid');
+            if (grid) {
+                grid.innerHTML = USER_ROLES.map(role => {
+                    const active = role.id === appState.userRole;
+                    return `
+                        <button type="button" onclick="selectUserRole('${role.id}')"
+                            class="p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all active:scale-95 ${
+                                active
+                                ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-sm'
+                                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                            }">
+                            <i data-lucide="${role.icon}" class="w-4 h-4 ${active ? 'text-emerald-400' : 'text-slate-500'} shrink-0"></i>
+                            <span class="text-[11px] font-bold leading-tight">${role.label}</span>
+                        </button>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            }
+        }
+
+        function loadSavedIds() {
+            try {
+                appState.savedIds = JSON.parse(localStorage.getItem(KEYS.SAVED_IDS) || '[]');
+            } catch {
+                appState.savedIds = [];
+            }
+            updateSavedBadge();
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('nav-saved-badge');
+            if (appState.savedIds.length > 0) {
+                badge.textContent = appState.savedIds.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderCategoryPills() {
+            const bar = document.getElementById('category-bar');
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const active = appState.selectedCategory === cat.id;
+                return `
+                    <button onclick="selectCategory('${cat.id}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all active:scale-95 ${
+                            active
+                            ? 'bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20'
+                            : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200'
+                        }">
+                        ${cat.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            appState.selectedCategory = catId;
+            renderCategoryPills();
+            renderFeedView();
+        }
+
+        function resetFilters() {
+            appState.selectedCategory = 'all';
+            renderCategoryPills();
+            renderFeedView();
+        }
+
+        // ============================================================
+        // SAATLİK OTOMATİK TÜRKÇE HABER MOTORU
+        // ============================================================
+        async function initHourlyNewsSystem() {
+            const cachedRaw = localStorage.getItem(KEYS.CACHE_DATA);
+            const cachedTime = parseInt(localStorage.getItem(KEYS.CACHE_TIME) || '0', 10);
+
+            if (cachedRaw && cachedTime && (Date.now() - cachedTime < ONE_HOUR_MS)) {
+                appState.articles = JSON.parse(cachedRaw);
+                appState.lastUpdatedMs = cachedTime;
+                appState.nextUpdateMs = cachedTime + ONE_HOUR_MS;
+                updateHeaderClock();
+                renderAllViews();
+            } else {
+                await fetchTurkishNews(false);
+            }
+
+            setInterval(() => {
+                const cdEl = document.getElementById('countdown-display');
+                if (cdEl) {
+                    if (!appState.autoRefreshEnabled) {
+                        cdEl.textContent = 'KAPALI';
+                    } else if (appState.nextUpdateMs) {
+                        const diff = appState.nextUpdateMs - Date.now();
+                        if (diff <= 0) {
+                            fetchTurkishNews(true);
+                        } else {
+                            const mins = Math.floor((diff / 60000) % 60);
+                            const secs = Math.floor((diff / 1000) % 60);
+                            cdEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                        }
+                    }
+                }
+                checkDailyBriefingAlarm();
+            }, 1000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    if (appState.autoRefreshEnabled && appState.nextUpdateMs && Date.now() >= appState.nextUpdateMs) {
+                        fetchTurkishNews(true);
+                    }
+                    checkDailyBriefingAlarm();
+                }
+            });
+        }
+
+        async function manualRefresh() {
+            await fetchTurkishNews(true);
+        }
+
+        async function fetchTurkishNews(notifyUser = false) {
+            setSkeletonLoading(true);
+            let collected = [];
+
+            // 1. Öncelik: GitHub Actions tarafından üretilen ./news.json
+            try {
+                const localRes = await fetch(`./news.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (localRes.ok) {
+                    const localJson = await localRes.json();
+                    if (localJson && Array.isArray(localJson.articles) && localJson.articles.length > 0) {
+                        collected = localJson.articles.map((item, i) => formatArticleObject(item, item.category || 'Türkiye', item.source || 'YZ Nabız TR', i));
+                    }
+                }
+            } catch {}
+
+            // 2. Öncelik: Canlı Türkçe RSS kaynakları
+            if (collected.length === 0) {
+                try {
+                    const promises = TURKISH_RSS_SOURCES.map(async (src) => {
+                        const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`;
+                        const res = await fetch(endpoint);
+                        if (!res.ok) return [];
+                        const data = await res.json();
+                        if (data.status === 'ok' && Array.isArray(data.items)) {
+                            return data.items.slice(0, 6).map((item, idx) =>
+                                formatArticleObject(item, src.category, src.sourceName, idx)
+                            );
+                        }
+                        return [];
+                    });
+
+                    const results = await Promise.allSettled(promises);
+                    results.forEach(r => {
+                        if (r.status === 'fulfilled' && r.value.length > 0) {
+                            collected = collected.concat(r.value);
+                        }
+                    });
+                } catch {}
+            }
+
+            if (collected.length > 0) {
+                collected.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+                const uniqueMap = new Map();
+                collected.forEach(art => {
+                    const key = art.title.toLowerCase().slice(0, 38);
+                    if (!uniqueMap.has(key)) uniqueMap.set(key, art);
+                });
+                appState.articles = Array.from(uniqueMap.values());
+            } else {
+                appState.articles = TURKISH_FALLBACK_NEWS;
+            }
+
+            const now = Date.now();
+            appState.lastUpdatedMs = now;
+            appState.nextUpdateMs = now + ONE_HOUR_MS;
+
+            try {
+                localStorage.setItem(KEYS.CACHE_DATA, JSON.stringify(appState.articles));
+                localStorage.setItem(KEYS.CACHE_TIME, String(now));
+            } catch {}
+
+            updateHeaderClock();
+            setSkeletonLoading(false);
+            renderAllViews();
+
+            if (notifyUser) {
+                showToast('Türkçe yapay zeka haberleri yenilendi!');
+            }
+        }
+
+        function formatArticleObject(raw, defaultCat, defaultSource, index) {
+            const cleanTitle = cleanHtmlText(raw.title || 'Yapay Zeka Gelişmesi');
+            const cleanDesc = cleanHtmlText(raw.summary || raw.description || '').slice(0, 240);
+            const textLower = `${cleanTitle} ${cleanDesc}`.toLowerCase();
+
+            let category = defaultCat;
+            if (textLower.includes('video') || textLower.includes('görsel') || textLower.includes('sora') || textLower.includes('veo') || textLower.includes('midjourney')) {
+                category = 'Video & Görsel';
+            } else if (textLower.includes('türkiye') || textLower.includes('yerli') || textLower.includes('istanbul') || textLower.includes('türkçe')) {
+                category = 'Türkiye';
+            } else if (textLower.includes('gemini') || textLower.includes('gpt') || textLower.includes('openai') || textLower.includes('claude') || textLower.includes('model')) {
+                category = 'Modeller';
+            }
+
+            const stockImages = [
+                'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80'
+            ];
+
+            let img = raw.image || raw.thumbnail || (raw.enclosure && raw.enclosure.link) || '';
+            if (!img || !img.startsWith('http')) {
+                img = stockImages[index % stockImages.length];
+            }
+
+            let source = raw.source || defaultSource;
+            let finalTitle = cleanTitle;
+            if (cleanTitle.includes(' - ')) {
+                const parts = cleanTitle.split(' - ');
+                if (parts.length > 1 && parts[parts.length - 1].length < 35) {
+                    source = parts.pop();
+                    finalTitle = parts.join(' - ');
+                }
+            }
+
+            return {
+                id: 'art_' + btoa(encodeURIComponent(raw.link || finalTitle)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 20),
+                title: finalTitle,
+                summary: cleanDesc ? (cleanDesc.endsWith('.') ? cleanDesc : cleanDesc + '...') : `${source} tarafından yayınlanan güncel Türkçe yapay zeka haberi.`,
+                category,
+                source,
+                pubDate: raw.pubDate || new Date().toISOString(),
+                link: raw.link || '#',
+                image: img
+            };
+        }
+
+        function cleanHtmlText(str) {
+            const div = document.createElement('div');
+            div.innerHTML = str;
+            return (div.textContent || div.innerText || '').trim();
+        }
+
+        function updateHeaderClock() {
+            if (!appState.lastUpdatedMs) return;
+            const d = new Date(appState.lastUpdatedMs);
+            const timeStr = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-update-label').textContent = `Son: ${timeStr}`;
+        }
+
+        function setSkeletonLoading(loading) {
+            const icon = document.getElementById('refresh-icon');
+            const skeleton = document.getElementById('skeleton-loader');
+            const hero = document.getElementById('hero-article-container');
+            const list = document.getElementById('articles-list-container');
+
+            if (loading) {
+                if (icon) icon.classList.add('animate-spin');
+                skeleton.classList.remove('hidden');
+                hero.classList.add('hidden');
+                list.classList.add('hidden');
+            } else {
+                if (icon) icon.classList.remove('animate-spin');
+                skeleton.classList.add('hidden');
+                hero.classList.remove('hidden');
+                list.classList.remove('hidden');
+            }
+        }
+
+        // ============================================================
+        // GÖRÜNÜM VE KART OLUŞTURMA (GERÇEKLİK ÖLÇER + FIRSAT RADARI)
+        // ============================================================
+        function renderAllViews() {
+            renderFeedView();
+            renderSavedView();
+            renderSearchResults(document.getElementById('mobile-search-input').value);
+            lucide.createIcons();
+        }
+
+        function renderFeedView() {
+            let filtered = appState.articles;
+
+            if (appState.selectedCategory === 'revolutions') {
+                filtered = appState.articles.filter(a => evaluateRealityMeter(a.title, a.summary).tier === 'revolution');
+            } else if (appState.selectedCategory !== 'all') {
+                filtered = appState.articles.filter(a => a.category === appState.selectedCategory);
+            }
+
+            document.getElementById('feed-count-pill').textContent = `${filtered.length} haber`;
+
+            const heroContainer = document.getElementById('hero-article-container');
+            const listContainer = document.getElementById('articles-list-container');
+
+            if (filtered.length === 0) {
+                heroContainer.innerHTML = '';
+                listContainer.innerHTML = `
+                    <div class="py-12 text-center bg-slate-900 rounded-2xl border border-slate-800 px-4">
+                        <p class="text-sm font-semibold text-slate-300 mb-1">Bu filtrede henüz haber yok</p>
+                        <p class="text-xs text-slate-500 mb-4">Tüm güncel Türkçe haberleri görmek için filtreyi sıfırlayın.</p>
+                        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">Tüm Haberleri Göster</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const hero = filtered[0];
+            const rest = filtered.slice(1);
+
+            heroContainer.innerHTML = buildHeroCard(hero);
+            listContainer.innerHTML = rest.map(art => buildCompactMobileCard(art)).join('');
+            lucide.createIcons();
+        }
+
+        function buildHeroCard(art) {
+            const saved = appState.savedIds.includes(art.id);
+            const reality = evaluateRealityMeter(art.title, art.summary);
+            const roleAction = getRoleActionNote(art, appState.userRole);
+
+            return `
+                <article onclick="openReader('${art.id}')" class="rounded-2xl bg-slate-900 border border-slate-800/90 overflow-hidden active:scale-[0.99] transition-transform cursor-pointer shadow-lg">
+                    <div class="relative aspect-[16/9] bg-slate-950">
+                        <img src="${art.image}" alt="${art.title}" onerror="this.src='https://placehold.co/800x450/0f172a/52525b?text=YZ+NABIZ'"
+                            class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-black/35"></div>
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap pr-12">
+                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950">MANŞET</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold backdrop-blur-md ${reality.pillClass}">${reality.badge}</span>
+                        </div>
+                        <button onclick="toggleSave('${art.id}', event)" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-black/60 backdrop-blur-md flex items-center justify-center text-white">
+                            <i data-lucide="bookmark" class="w-4 h-4 ${saved ? 'fill-emerald-400 text-emerald-400' : ''}"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 -mt-3 relative space-y-2.5">
+                        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                            <span class="font-bold text-cyan-400">${art.source}</span>
+                            <span>•</span>
+                            <span>${timeAgoTurkish(art.pubDate)}</span>
+                        </div>
+                        <h2 class="text-base font-extrabold text-white leading-snug">${art.title}</h2>
+                        <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${art.summary}</p>
+
+                        <!-- Profil Bazlı Fırsat Radarı Şeridi -->
+                        <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-start gap-2">
+                            <span class="text-xs shrink-0">🎯</span>
+                            <p class="text-[11px] text-cyan-200 font-medium leading-snug">${roleAction}</p>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function buildCompactMobileCard(art) {
+            const saved = appState.savedIds.includes(art.id);
+            const reality = evaluateRealityMeter(art.title, art.summary);
+            const roleAction = getRoleActionNote(art, appState.userRole);
+
+            return `
+                <article onclick="openReader('${art.id}')" class="p-3 rounded-2xl bg-slate-900 border border-slate-800/80 space-y-2.5 active:scale-[0.99] transition-transform cursor-pointer">
+                    <div class="flex gap-3.5 items-center">
+                        <img src="${art.image}" alt="${art.title}" onerror="this.src='https://placehold.co/200x200/0f172a/52525b?text=YZ'"
+                            class="w-24 h-24 rounded-xl object-cover bg-slate-950 shrink-0 border border-slate-800/60">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400 mb-1">
+                                <span class="font-bold text-emerald-400 truncate">${art.source}</span>
+                                <span class="shrink-0">${timeAgoTurkish(art.pubDate)}</span>
+                            </div>
+                            <h3 class="text-[13px] font-bold text-slate-100 leading-snug line-clamp-2 mb-1.5">${art.title}</h3>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold truncate ${reality.pillClass}">${reality.badge}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="shareArticleById('${art.id}', event)" aria-label="Paylaş" class="p-1 text-slate-400 hover:text-white">
+                                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="toggleSave('${art.id}', event)" aria-label="Kaydet" class="p-1 text-slate-400 hover:text-white">
+                                        <i data-lucide="bookmark" class="w-3.5 h-3.5 ${saved ? 'fill-emerald-400 text-emerald-400' : ''}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tek Satır Profil Bazlı Hamle Notu -->
+                    <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800/90 flex items-center gap-1.5">
+                        <span class="text-[11px] shrink-0">💡</span>
+                        <p class="text-[11px] text-cyan-300/95 font-medium truncate">${roleAction}</p>
+                    </div>
+                </article>
+            `;
+        }
+
+        function timeAgoTurkish(dateInput) {
+            const diffMs = Date.now() - new Date(dateInput).getTime();
+            const mins = Math.max(1, Math.floor(diffMs / 60000));
+            if (mins < 60) return `${mins} dk önce`;
+            const hours = Math.floor(mins / 60);
+            if (hours < 24) return `${hours} sa önce`;
+            const days = Math.floor(hours / 24);
+            return `${days} gün önce`;
+        }
+
+        // ============================================================
+        // SEKME GEÇİŞLERİ, ARAMA, KAYDETME VE OKUYUCU SHEET
+        // ============================================================
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            ['feed', 'search', 'saved', 'github'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    navBtn.classList.remove('text-slate-500');
+                    navBtn.classList.add('text-emerald-400');
+                } else {
+                    navBtn.classList.remove('text-emerald-400');
+                    navBtn.classList.add('text-slate-500');
+                }
+            });
+
+            document.getElementById('category-bar').classList.toggle('hidden', tabName !== 'feed');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function setupSearchListener() {
+            const input = document.getElementById('mobile-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                clearBtn.classList.toggle('hidden', !val);
+                renderSearchResults(val);
+            });
+        }
+
+        function quickSearch(term) {
+            const input = document.getElementById('mobile-search-input');
+            input.value = term;
+            document.getElementById('clear-search-btn').classList.remove('hidden');
+            renderSearchResults(term);
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('mobile-search-input');
+            input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderSearchResults('');
+        }
+
+        function renderSearchResults(query) {
+            const container = document.getElementById('search-results-container');
+            const q = (query || '').trim().toLowerCase();
+            if (!q) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Aramak istediğiniz kelimeyi yazın veya yukarıdaki etiketlere dokunun.</p>`;
+                return;
+            }
+            const matches = appState.articles.filter(a =>
+                `${a.title} ${a.summary} ${a.source} ${a.category}`.toLowerCase().includes(q)
+            );
+            if (matches.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">"${query}" ile eşleşen haber bulunamadı.</p>`;
+                return;
+            }
+            container.innerHTML = matches.map(art => buildCompactMobileCard(art)).join('');
+            lucide.createIcons();
+        }
+
+        function toggleSave(articleId, event) {
+            if (event) event.stopPropagation();
+            const idx = appState.savedIds.indexOf(articleId);
+            if (idx === -1) {
+                appState.savedIds.push(articleId);
+                showToast('Haber kaydedildi');
+            } else {
+                appState.savedIds.splice(idx, 1);
+                showToast('Kaydedilenlerden çıkarıldı');
+            }
+            localStorage.setItem(KEYS.SAVED_IDS, JSON.stringify(appState.savedIds));
+            updateSavedBadge();
+            renderAllViews();
+            if (appState.currentArticle && appState.currentArticle.id === articleId) {
+                updateSheetBookmarkIcon(articleId);
+            }
+        }
+
+        function renderSavedView() {
+            const container = document.getElementById('saved-articles-container');
+            const savedList = appState.articles.filter(a => appState.savedIds.includes(a.id));
+            document.getElementById('saved-total-text').textContent = `${savedList.length} haber`;
+
+            if (savedList.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 px-4 text-center bg-slate-900 rounded-2xl border border-slate-800">
+                        <p class="text-sm font-semibold text-slate-300 mb-1">Henüz kaydedilmiş haber yok</p>
+                        <p class="text-xs text-slate-500">Haber kartlarındaki yer imi simgesine dokunarak daha sonra okumak üzere saklayabilirsiniz.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = savedList.map(art => buildCompactMobileCard(art)).join('');
+            lucide.createIcons();
+        }
+
+        // Haber Okuyucu Alt Çekmece
+        function openReader(articleId) {
+            const art = appState.articles.find(a => a.id === articleId);
+            if (!art) return;
+            appState.currentArticle = art;
+
+            const reality = evaluateRealityMeter(art.title, art.summary);
+            const roleObj = USER_ROLES.find(r => r.id === appState.userRole) || USER_ROLES[0];
+
+            document.getElementById('sheet-category').textContent = art.category;
+            const rBadge = document.getElementById('sheet-reality-badge');
+            rBadge.textContent = reality.badge;
+            rBadge.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${reality.pillClass}`;
+
+            document.getElementById('sheet-source').textContent = art.source;
+            document.getElementById('sheet-time').textContent = timeAgoTurkish(art.pubDate);
+            document.getElementById('sheet-title').textContent = art.title;
+            document.getElementById('sheet-role-header').textContent = `🎯 ${roleObj.short} İçin Hamle Notu`;
+            document.getElementById('sheet-reality-score-text').textContent = `Gerçeklik: ${reality.score}/100`;
+            document.getElementById('sheet-role-action').textContent = getRoleActionNote(art, appState.userRole);
+            document.getElementById('sheet-summary').textContent = art.summary;
+            document.getElementById('sheet-image').src = art.image;
+            document.getElementById('sheet-link').href = art.link;
+
+            const bmBtn = document.getElementById('sheet-bookmark-btn');
+            bmBtn.onclick = () => toggleSave(art.id);
+            updateSheetBookmarkIcon(art.id);
+
+            document.getElementById('reader-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function updateSheetBookmarkIcon(id) {
+            const isSaved = appState.savedIds.includes(id);
+            const btn = document.getElementById('sheet-bookmark-btn');
+            btn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-emerald-400 text-emerald-400' : ''}"></i>`;
+            lucide.createIcons();
+        }
+
+        function closeReader() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            appState.currentArticle = null;
+        }
+
+        async function shareCurrentArticle() {
+            if (!appState.currentArticle) return;
+            await shareArticleData(appState.currentArticle.title, appState.currentArticle.link);
+        }
+
+        async function shareArticleById(articleId, event) {
+            if (event) event.stopPropagation();
+            const art = appState.articles.find(a => a.id === articleId);
+            if (!art) return;
+            await shareArticleData(art.title, art.link);
+        }
+
+        async function shareArticleData(title, link) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, url: link });
+                    return;
+                } catch {}
+            }
+            const input = document.createElement('input');
+            input.value = link;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('Haber linki kopyalandı!');
+        }
+
+        // ============================================================
+        // AYARLAR ÇEKMECESİ VE GENEL TERCİHLER
+        // ============================================================
+        function openSettings() {
+            updateRoleUI();
+            updateBriefingCardUI();
+            updateAutoRefreshUI();
+            updateNotificationButtonUI();
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function loadAppPreferences() {
+            const savedAuto = localStorage.getItem(KEYS.AUTO_REFRESH);
+            if (savedAuto !== null) {
+                appState.autoRefreshEnabled = savedAuto === 'true';
+            }
+            updateAutoRefreshUI();
+        }
+
+        function toggleAutoRefresh() {
+            appState.autoRefreshEnabled = !appState.autoRefreshEnabled;
+            localStorage.setItem(KEYS.AUTO_REFRESH, String(appState.autoRefreshEnabled));
+            if (appState.autoRefreshEnabled) {
+                appState.nextUpdateMs = Date.now() + ONE_HOUR_MS;
+                showToast('Saat başı otomatik yenileme açıldı');
+            } else {
+                showToast('Saat başı otomatik yenileme kapatıldı');
+            }
+            updateAutoRefreshUI();
+        }
+
+        function updateAutoRefreshUI() {
+            const btn = document.getElementById('autorefresh-toggle-btn');
+            const knob = document.getElementById('autorefresh-toggle-knob');
+            if (!btn || !knob) return;
+            if (appState.autoRefreshEnabled) {
+                btn.className = 'w-12 h-7 rounded-full bg-emerald-500 border border-emerald-400 p-0.5 transition-colors relative shrink-0';
+                knob.className = 'block w-5 h-5 rounded-full bg-slate-950 transition-transform translate-x-5 shadow';
+            } else {
+                btn.className = 'w-12 h-7 rounded-full bg-slate-800 border border-slate-700 p-0.5 transition-colors relative shrink-0';
+                knob.className = 'block w-5 h-5 rounded-full bg-slate-400 transition-transform translate-x-0';
+            }
+        }
+
+        // ============================================================
+        // GÜNÜN EN ÖNEMLİ HABERİ PUANLAMA & ÖZEL SAAT ALARMI
+        // ============================================================
+        function loadBriefingSettings() {
+            try {
+                const raw = localStorage.getItem(KEYS.BRIEFING_CFG);
+                if (raw) {
+                    appState.briefing = { ...appState.briefing, ...JSON.parse(raw) };
+                }
+            } catch {}
+            document.getElementById('briefing-time-input').value = appState.briefing.time || '09:00';
+            updateBriefingCardUI();
+        }
+
+        function persistBriefingSettings() {
+            try {
+                localStorage.setItem(KEYS.BRIEFING_CFG, JSON.stringify(appState.briefing));
+            } catch {}
+        }
+
+        function toggleBriefingAlarm() {
+            appState.briefing.enabled = !appState.briefing.enabled;
+            const timeVal = document.getElementById('briefing-time-input').value;
+            if (timeVal) appState.briefing.time = timeVal;
+            persistBriefingSettings();
+            updateBriefingCardUI();
+
+            if (appState.briefing.enabled) {
+                requestBrowserNotificationPermission(false);
+                showToast(`Brifing saati ${appState.briefing.time} için aktif edildi!`);
+            } else {
+                showToast('Günlük brifing alarmı kapatıldı');
+            }
+        }
+
+        function saveBriefingSettings() {
+            const timeVal = document.getElementById('briefing-time-input').value;
+            if (!timeVal) {
+                showToast('Lütfen geçerli bir saat seçin');
+                return;
+            }
+            appState.briefing.time = timeVal;
+            appState.briefing.enabled = true;
+            const [targetH, targetM] = timeVal.split(':').map(Number);
+            const now = new Date();
+            if (targetH > now.getHours() || (targetH === now.getHours() && targetM > now.getMinutes())) {
+                appState.briefing.lastTriggeredDate = '';
+            }
+            persistBriefingSettings();
+            updateBriefingCardUI();
+            requestBrowserNotificationPermission(false);
+            showToast(`Günün en önemli haberi saati: ${timeVal} olarak kaydedildi!`);
+        }
+
+        async function requestBrowserNotificationPermission(showFeedback = false) {
+            if (!('Notification' in window)) {
+                if (showFeedback) showToast('Bu tarayıcı bildirimleri desteklemiyor');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                updateNotificationButtonUI();
+                if (showFeedback) showToast('Bildirim izni zaten aktif!');
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                updateNotificationButtonUI();
+                if (showFeedback) showToast('Bildirim izni engellenmiş, tarayıcı ayarlarından açabilirsiniz.');
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                updateNotificationButtonUI();
+                if (showFeedback) {
+                    showToast(perm === 'granted' ? 'Bildirim izni verildi!' : 'Bildirim izni reddedildi');
+                }
+            } catch {}
+        }
+
+        function updateNotificationButtonUI() {
+            const label = document.getElementById('notif-perm-label');
+            if (!label || !('Notification' in window)) return;
+            if (Notification.permission === 'granted') {
+                label.textContent = 'Bildirimler Açık ✓';
+            } else if (Notification.permission === 'denied') {
+                label.textContent = 'İzin Engelli';
+            } else {
+                label.textContent = 'Bildirim İzni Ver';
+            }
+        }
+
+        function updateBriefingCardUI() {
+            const { enabled, time } = appState.briefing;
+            const badge = document.getElementById('briefing-status-badge');
+            const toggleBtn = document.getElementById('briefing-toggle-btn');
+            const toggleKnob = document.getElementById('briefing-toggle-knob');
+            const headerDot = document.getElementById('header-alarm-dot');
+            const countdownText = document.getElementById('briefing-countdown-text');
+
+            if (enabled) {
+                badge.textContent = `AKTİF • ${time}`;
+                badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                toggleBtn.className = 'w-12 h-7 rounded-full bg-amber-500 border border-amber-400 p-0.5 transition-colors relative shrink-0';
+                toggleKnob.className = 'block w-5 h-5 rounded-full bg-slate-950 transition-transform translate-x-5 shadow';
+                headerDot.classList.remove('hidden');
+                countdownText.textContent = getRemainingTimeToBriefing(time);
+            } else {
+                badge.textContent = 'KAPALI';
+                badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400';
+                toggleBtn.className = 'w-12 h-7 rounded-full bg-slate-800 border border-slate-700 p-0.5 transition-colors relative shrink-0';
+                toggleKnob.className = 'block w-5 h-5 rounded-full bg-slate-400 transition-transform translate-x-0';
+                headerDot.classList.add('hidden');
+                countdownText.textContent = 'Belirlediğin saatte günün #1 haberi açılır';
+            }
+        }
+
+        function getRemainingTimeToBriefing(timeStr) {
+            const [h, m] = (timeStr || '09:00').split(':').map(Number);
+            const now = new Date();
+            const target = new Date();
+            target.setHours(h, m, 0, 0);
+            if (target <= now) {
+                target.setDate(target.getDate() + 1);
+            }
+            const diffMs = target - now;
+            const totalMins = Math.floor(diffMs / 60000);
+            const remH = Math.floor(totalMins / 60);
+            const remM = totalMins % 60;
+            return `Kalan süre: ${remH} sa ${remM} dk (${timeStr})`;
+        }
+
+        function checkDailyBriefingAlarm() {
+            if (!appState.briefing.enabled || !appState.briefing.time) return;
+
+            const now = new Date();
+            const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const todayKey = now.toISOString().slice(0, 10) + '_' + appState.briefing.time;
+
+            if (now.getSeconds() === 0) {
+                updateBriefingCardUI();
+            }
+
+            if (currentHHMM === appState.briefing.time && appState.briefing.lastTriggeredDate !== todayKey) {
+                appState.briefing.lastTriggeredDate = todayKey;
+                persistBriefingSettings();
+                openDailyBriefing(false);
+            }
+        }
+
+        function getTopStoryOfTheDay() {
+            const list = appState.articles.length > 0 ? appState.articles : TURKISH_FALLBACK_NEWS;
+            let bestArticle = list[0];
+            let bestScore = -1;
+
+            list.forEach((art, idx) => {
+                const reality = evaluateRealityMeter(art.title, art.summary);
+                const ageHours = Math.max(0, (Date.now() - new Date(art.pubDate).getTime()) / 3600000);
+                const freshnessBonus = ageHours <= 2 ? 12 : ageHours <= 6 ? 6 : 0;
+                const totalScore = reality.score + freshnessBonus + (idx === 0 ? 4 : 0);
+
+                if (totalScore > bestScore) {
+                    bestScore = totalScore;
+                    bestArticle = art;
+                }
+            });
+
+            const finalReality = evaluateRealityMeter(bestArticle.title, bestArticle.summary);
+            const roleAction = getRoleActionNote(bestArticle, appState.userRole);
+
+            return {
+                article: bestArticle,
+                score: Math.min(99, Math.max(85, finalReality.score)),
+                reason: `${finalReality.badge} • Senin profilin için hamle notu: ${roleAction}`
+            };
+        }
+
+        function playBriefingChimeAndVibrate() {
+            if ('vibrate' in navigator) {
+                try { navigator.vibrate([180, 90, 220]); } catch {}
+            }
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + idx * 0.11 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.11 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.11);
+                    osc.stop(ctx.currentTime + idx * 0.11 + 0.38);
+                });
+            } catch {}
+        }
+
+        function openDailyBriefing(isManualTest = false) {
+            const topData = getTopStoryOfTheDay();
+            const art = topData.article;
+            if (!art) return;
+
+            appState.topStoryArticle = art;
+
+            document.getElementById('briefing-image').src = art.image;
+            document.getElementById('briefing-score-pill').textContent = `Etki Puanı: ${topData.score}/100`;
+            document.getElementById('briefing-cat-pill').textContent = art.category;
+            document.getElementById('briefing-source').textContent = art.source;
+            document.getElementById('briefing-pubtime').textContent = timeAgoTurkish(art.pubDate);
+            document.getElementById('briefing-title').textContent = art.title;
+            document.getElementById('briefing-summary').textContent = art.summary;
+            document.getElementById('briefing-reason').textContent = topData.reason;
+            document.getElementById('briefing-read-link').href = art.link;
+
+            const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('briefing-modal-time').textContent = isManualTest
+                ? `Anlık Brifing Önizlemesi • ${nowStr}`
+                : `Saat ${appState.briefing.time} Günlük Brifing Alarmı`;
+
+            document.getElementById('briefing-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+
+            playBriefingChimeAndVibrate();
+
+            if (!isManualTest && 'Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification('YZ NABIZ • Günün En Önemli Haberi', { body: art.title });
+                } catch {}
+            }
+        }
+
+        function closeDailyBriefing() {
+            document.getElementById('briefing-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        // YARDIMCI ARAÇLAR (TOAST, KOPYALAMA, İNDİRME)
+        // ============================================================
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 text-xs font-bold text-white shadow-xl text-center transition-all';
+            toast.textContent = msg;
+            box.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 2400);
+        }
+
+        function copyCodeBlock(elementId, successMsg) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = el.textContent;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(successMsg);
+        }
+
+        function downloadIndexHtml() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('index.html indirildi! GitHub depona yükleyebilirsin.');
+        }
+    </script>
+</body>
+</html>
